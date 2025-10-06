@@ -1,0 +1,92 @@
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - TEXT_SERVICE_URL=http://text-service:3001
+      - VOICE_SERVICE_URL=http://voice-service:3002
+      - IMAGE_SERVICE_URL=http://image-service:3003
+      - AI_SERVICE_URL=http://ai-service:3004
+    depends_on:
+      - text-service
+      - voice-service
+      - image-service
+      - ai-service
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  text-service:
+    build: ./text-service
+    ports:
+      - "3001:3001"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  voice-service:
+    build: ./voice-service
+    ports:
+      - "3002:3002"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  image-service:
+    build: ./image-service
+    ports:
+      - "3003:3003"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "3004:3004"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3005:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:3000/api
+    depends_on:
+      - api-gateway
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,14 @@
+# Перейдите в папку проекта
+cd multimodal-ai-app
+
+# Инициализируйте Git
+git init
+
+# Добавьте все файлы (кроме тех, что в .gitignore)
+git add .
+
+# Сделайте первый коммит
+git commit -m "Initial commit: Multimodal AI application with microservices architecture"
+
+# Проверьте статус
+git status
